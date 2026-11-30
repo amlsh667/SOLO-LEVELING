@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RISEHOLD — 21 Day Study Command Center</title>
+<style>
+:root{--bg:#0b1020;--panel:#141c31;--panel2:#1b2740;--text:#edf3ff;--muted:#9eacc7;--line:#2b3855;--green:#55d69e;--blue:#75a9ff;--amber:#ffc66d;--red:#ff7f87}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#0b1020,#111b30 55%,#101629);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{padding:25px max(18px,calc((100% - 1180px)/2));border-bottom:1px solid var(--line);background:#0b1020cc;position:sticky;top:0;z-index:5;backdrop-filter:blur(12px)}
+.brand{color:var(--green);font-weight:800;letter-spacing:.16em;font-size:12px}h1{margin:5px 0;font-size:clamp(23px,4vw,34px)}.sub{color:var(--muted);font-size:13px}
+main{max-width:1180px;margin:22px auto;padding:0 16px 60px}.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:14px}.card{background:linear-gradient(160deg,var(--panel),#111a2d);border:1px solid var(--line);border-radius:16px;padding:17px;box-shadow:0 12px 28px #0002}.span12{grid-column:span 12}.span8{grid-column:span 8}.span6{grid-column:span 6}.span4{grid-column:span 4}.span3{grid-column:span 3}
+h2{font-size:17px;margin:0 0 12px}h3{font-size:14px;margin:0 0 8px;color:#dce8ff}.muted{color:var(--muted)}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.stat{background:var(--panel2);border-radius:12px;padding:12px}.stat strong{display:block;font-size:25px}.stat small{color:var(--muted)}
+progress{width:100%;height:10px;accent-color:var(--green)}.bar{height:9px;border-radius:99px;background:#26334e;overflow:hidden}.bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--green),var(--blue));border-radius:99px}
+button,input,select,textarea{font:inherit}button{border:1px solid var(--line);background:#22314e;color:var(--text);padding:9px 12px;border-radius:10px;cursor:pointer}button.primary{background:var(--green);color:#092016;border:0;font-weight:800}button.danger{background:#482632;color:#ffdce0}button:hover{filter:brightness(1.12)}input,select,textarea{background:#0d1629;border:1px solid var(--line);border-radius:9px;padding:9px;color:var(--text);width:100%;min-width:0}label{display:block;color:var(--muted);font-size:12px;margin:8px 0 4px}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.tiny{font-size:12px}.pill{display:inline-block;border-radius:99px;padding:3px 8px;background:#263653;color:#cfe0ff;font-size:11px}.pill.green{background:#174b3b;color:#9ff2c8}.pill.amber{background:#514020;color:#ffdb91}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:9px 7px;border-bottom:1px solid var(--line);text-align:left}th{color:var(--muted);font-weight:600}.tablewrap{overflow:auto}
+.daygrid{display:grid;grid-template-columns:repeat(7,1fr);gap:7px}.day{padding:9px 5px;border:1px solid var(--line);border-radius:10px;text-align:center;background:#111a2c;cursor:pointer}.day.active{outline:2px solid var(--green);background:#1b3c37}.day.done{border-color:#348e6a}.day small{display:block;color:var(--muted);font-size:10px}.day b{font-size:14px}
+.task{display:flex;gap:9px;align-items:flex-start;padding:8px 0;border-bottom:1px solid #25314a}.task input{width:18px;height:18px;margin-top:2px;accent-color:var(--green)}.task span{flex:1}
+input[type=number]{max-width:110px}
+footer{color:var(--muted);font-size:12px;text-align:center;margin-top:20px}
+@media(max-width:760px){.span8,.span6,.span4,.span3{grid-column:span 12}.stats{grid-template-columns:repeat(2,1fr)}header{position:static}.daygrid{grid-template-columns:repeat(7,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="brand">RISEHOLD / EXECUTION SYSTEM</div><h1>21-Day Study Command Center</h1><div class="sub">Physics · Chemistry (Organic / Physical / Inorganic) · Maths · Board exams</div></header>
+<main>
+<div class="grid">
+<section class="card span12">
+ <div class="row"><div><h2>Challenge setup</h2><div class="muted tiny">Starts 1 December 2026 · 21 days · exam dates prefilled as 16, 18 and 20 December (edit if needed)</div></div><div style="max-width:160px"><button id="exportBtn">Export backup</button></div><div style="max-width:150px"><button id="importBtn">Import backup</button><input id="importFile" type="file" accept="application/json" hidden></div></div>
+ <div class="row">
+  <div><label>Start date</label><input type="date" id="startDate"></div>
+  <div><label>Daily Physics target</label><input type="number" id="physicsTarget" min="1" value="110"></div>
+  <div><label>Daily Maths target</label><input type="number" id="mathTarget" min="0" value="25"></div>
+  <div><label>Daily Chemistry target (total)</label><input type="number" id="chemTarget" min="0" value="30"></div>
+ </div>
+ <div class="tiny muted" style="margin-top:8px">Targets are adjustable. On pre-board days, reduce JEE targets if needed; protecting sleep and board preparation is allowed.</div>
+</section>
+<section class="card span12">
+ <h2>21-day overview</h2><div class="stats">
+  <div class="stat"><strong id="totalPhysics">0</strong><small>Physics questions logged</small></div>
+  <div class="stat"><strong id="totalChem">0</strong><small>Chemistry questions logged</small></div>
+  <div class="stat"><strong id="totalMath">0</strong><small>Maths questions logged</small></div>
+  <div class="stat"><strong id="studyHours">0h</strong><small>Focused study logged</small></div>
+ </div><div style="margin-top:14px" class="row"><div><div class="tiny muted">Physics challenge progress (target 2,310 questions at 110/day)</div><div class="bar"><i id="physicsBar" style="width:0%"></i></div></div><div><div class="tiny muted">Days with activity</div><div class="bar"><i id="daysBar" style="width:0%"></i></div></div></div>
+</section>
+<section class="card span8">
+ <h2>Choose a day</h2><div class="daygrid" id="dayGrid"></div>
+ <div class="row" style="margin-top:12px"><div><h3 id="selectedTitle">Day 1</h3><div id="selectedDate" class="muted tiny"></div></div><div style="max-width:190px"><span id="examBadge" class="pill">JEE focus day</span></div></div>
+</section>
+<section class="card span4">
+ <h2>Selected day summary</h2>
+ <div class="stats" style="grid-template-columns:repeat(2,1fr)">
+  <div class="stat"><strong id="dayPhysics">0</strong><small>Physics</small></div>
+  <div class="stat"><strong id="dayChem">0</strong><small>Chemistry</small></div>
+  <div class="stat"><strong id="dayMath">0</strong><small>Maths</small></div>
+  <div class="stat"><strong id="dayHours">0h</strong><small>Study time</small></div>
+ </div>
+ <label>Daily reflection / tomorrow's first task</label><textarea id="reflection" rows="4" placeholder="What went well? What needs fixing?"></textarea>
+</section>
+<section class="card span6">
+ <h2>Physics tracker</h2><div class="muted tiny">Use this for your teacher's chapter-wise PYQ sheet. Enter questions attempted and correctly solved.</div>
+ <div class="row"><div><label>Chapter</label><select id="physicsChapter"></select></div><div><label>Questions attempted</label><input id="physicsAttempt" type="number" min="0" value="0"></div><div><label>Correct independently</label><input id="physicsCorrect" type="number" min="0" value="0"></div></div>
+ <div class="row"><button class="primary" id="addPhysics">Add Physics entry</button><span id="physicsFeedback" class="tiny muted"></span></div>
+ <div class="tablewrap"><table><thead><tr><th>Chapter</th><th>Attempted</th><th>Independent correct</th></tr></thead><tbody id="physicsRows"></tbody></table></div>
+</section>
+<section class="card span6">
+ <h2>Chemistry tracker — three branches</h2>
+ <div class="row"><div><label>Branch</label><select id="chemBranch"><option>Organic</option><option>Physical</option><option>Inorganic</option></select></div><div><label>Chapter / topic</label><input id="chemTopic" placeholder="e.g. Alcohols / Electrochemistry"></div></div>
+ <div class="row"><div><label>Questions attempted</label><input id="chemAttempt" type="number" min="0" value="0"></div><div><label>Correct independently</label><input id="chemCorrect" type="number" min="0" value="0"></div></div>
+ <button class="primary" id="addChem">Add Chemistry entry</button><div class="tablewrap"><table><thead><tr><th>Branch / topic</th><th>Attempted</th><th>Correct</th></tr></thead><tbody id="chemRows"></tbody></table></div>
+</section>
+<section class="card span6">
+ <h2>Maths tracker</h2>
+ <div class="row"><div><label>Chapter / topic</label><input id="mathTopic" placeholder="e.g. Vectors and 3D"></div><div><label>Questions attempted</label><input id="mathAttempt" type="number" min="0" value="0"></div><div><label>Correct independently</label><input id="mathCorrect" type="number" min="0" value="0"></div></div>
+ <button class="primary" id="addMath">Add Maths entry</button><div class="tablewrap"><table><thead><tr><th>Topic</th><th>Attempted</th><th>Correct</th></tr></thead><tbody id="mathRows"></tbody></table></div>
+</section>
+<section class="card span6">
+ <h2>Routine & habit tracker</h2><div class="muted tiny">Based on your whiteboard routine. Tick blocks when genuinely completed; adjust the times to protect 8–10 hours of sleep.</div>
+ <div id="routineList"></div>
+ <div class="row"><div><label>Focused study time (hours)</label><input type="number" id="hoursInput" min="0" max="24" step=".25" value="0"></div><div><label>Sleep (hours)</label><input type="number" id="sleepInput" min="0" max="24" step=".25" value="8"></div></div>
+ <div class="row"><label style="display:flex;gap:8px;align-items:center"><input id="noReels" type="checkbox" style="width:18px"> No Reels / short-video scrolling today</label></div>
+ <div class="row"><label style="display:flex;gap:8px;align-items:center"><input id="boardDone" type="checkbox" style="width:18px"> Board/pre-board preparation completed</label></div>
+ <button class="primary" id="saveDay">Save selected day</button>
+</section>
+<section class="card span12">
+ <h2>Teacher's Physics sheet — chapter targets</h2><div class="muted tiny">Targets transcribed from your photograph. Modern Physics is marked as previously completed; verify your own completed count. The chapter totals add to 1,830, while the sheet headline says 1,800 PYQs, so use your teacher's actual selected question files as final authority.</div>
+ <div class="tablewrap"><table><thead><tr><th>Chapter</th><th>Sheet total</th><th>Completed so far</th><th>Remaining</th></tr></thead><tbody id="chapterTargets"></tbody></table></div>
+</section>
+<section class="card span12">
+ <h2>21-day routine outline (from your whiteboard)</h2>
+ <div class="tablewrap"><table><thead><tr><th>Time</th><th>Planned block</th></tr></thead><tbody>
+ <tr><td>5:30–10:15</td><td>Physics</td></tr><tr><td>10:45–1:45</td><td>Chemistry — Organic / Physical / Inorganic</td></tr><tr><td>2:15–6:15</td><td>Physics lecture + question practice</td></tr><tr><td>6:45–9:45</td><td>Maths</td></tr><tr><td>10:15–11:15</td><td>Recall / revision</td></tr><tr><td>Sleep</td><td>Set a bedtime that gives you 8–10 hours; do not copy the original six-hour sleep window.</td></tr>
+ </tbody></table></div>
+ <p class="tiny muted">Pre-board dates currently set to 16, 18 and 20 December 2026. Edit start date or exam markers in the code/settings if your dates differ; daily records remain editable.</p>
+</section>
+</div>
+<footer>Your entries are saved in this browser on this device. Export a backup regularly, especially before clearing browser data.</footer>
+</main>
+<script>
+const chapters=[
+["Kinematics",79],["Laws of Motion",51],["Gravitation",68],["Electrostatics",104],["Capacitor",73],["Units, Dimensions, Errors & Vectors",77],["KTG & Thermodynamics",92],["Current Electricity",117],["Moving Charges & Magnetism",103],["Modern Physics",152],["Rotational Motion",89],["WEP & Circular Motion",57],["Solids",39],["Electromagnetic Induction",77],["Alternating Current",59],["Ray Optics",112],["Semiconductors",77],["COM & Collision",49],["EM Waves",62],["Thermal Properties & Heat Transfer",48],["SHM",59],["Wave Motion",54],["Wave Optics",69],["Fluid Mechanics",63]
+];
+const routine=["Physics — concept / PYQ block 1","Chemistry — Organic / Physical / Inorganic","Physics — lecture + question practice","Maths — focused problem practice","Recall — formulas, reactions, error notebook"];
+const defaultState={start:"2026-12-01",physicsTarget:110,mathTarget:25,chemTarget:30,days:{}};
+let state=JSON.parse(localStorage.getItem("risehold21")||"null")||defaultState;
+let selected=0;
+function save(){localStorage.setItem("risehold21",JSON.stringify(state));render();}
+function dayDate(i){let d=new Date(state.start+"T12:00:00");d.setDate(d.getDate()+i);return d}
+function key(i){return "d"+i}
+function getDay(i){return state.days[key(i)]||(state.days[key(i)]={p:[],c:[],m:[],routine:[],reflection:"",hours:0,sleep:8,noReels:false,board:false})}
+function sum(arr,k){return arr.reduce((a,x)=>a+(+x[k]||0),0)}
+function addRow(arr,entry){arr.push(entry);save()}
+function el(id){return document.getElementById(id)}
+el("startDate").value=state.start;el("physicsTarget").value=state.physicsTarget;el("mathTarget").value=state.mathTarget;el("chemTarget").value=state.chemTarget;
+el("startDate").onchange=e=>{state.start=e.target.value;save()};
+["physicsTarget","mathTarget","chemTarget"].forEach(id=>el(id).onchange=e=>{state[id]=+e.target.value||0;save()});
+chapters.forEach(([n])=>{let o=document.createElement("option");o.textContent=n;el("physicsChapter").append(o)});
+function render(){
+ let days=Array.from({length:21},(_,i)=>getDay(i)),p=days.reduce((a,d)=>a+sum(d.p,"attempt"),0),c=days.reduce((a,d)=>a+sum(d.c,"attempt"),0),m=days.reduce((a,d)=>a+sum(d.m,"attempt"),0),h=days.reduce((a,d)=>a+(+d.hours||0),0);
+ el("totalPhysics").textContent=p;el("totalChem").textContent=c;el("totalMath").textContent=m;el("studyHours").textContent=h.toFixed(1)+"h";el("physicsBar").style.width=Math.min(100,p/(state.physicsTarget*21)*100)+"%";el("daysBar").style.width=(days.filter(d=>sum(d.p,"attempt")+sum(d.c,"attempt")+sum(d.m,"attempt")>0).length/21*100)+"%";
+ let grid=el("dayGrid");grid.innerHTML="";days.forEach((d,i)=>{let b=document.createElement("button");b.className="day"+(i===selected?" active":"")+(sum(d.p,"attempt")+sum(d.c,"attempt")+sum(d.m,"attempt")>0?" done":"");b.innerHTML=`<b>${i+1}</b><small>${dayDate(i).toLocaleDateString(undefined,{day:"numeric",month:"short"})}</small>`;b.onclick=()=>{selected=i;render()};grid.append(b)});
+ let d=getDay(selected),date=dayDate(selected),dateStr=date.toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"long",year:"numeric"});el("selectedTitle").textContent="Day "+(selected+1);el("selectedDate").textContent=dateStr;
+ let exam=[15,17,19].includes(date.getDate())&&date.getMonth()===11&&date.getFullYear()===2026;el("examBadge").textContent=exam?"Pre-board exam day":"JEE focus day";el("examBadge").className="pill "+(exam?"amber":"green");
+ el("dayPhysics").textContent=sum(d.p,"attempt");el("dayChem").textContent=sum(d.c,"attempt");el("dayMath").textContent=sum(d.m,"attempt");el("dayHours").textContent=(+d.hours||0)+"h";el("reflection").value=d.reflection||"";
+ tableRows("physicsRows",d.p,x=>[x.chapter,x.attempt,x.correct]);tableRows("chemRows",d.c,x=>[x.branch+" — "+x.topic,x.attempt,x.correct]);tableRows("mathRows",d.m,x=>[x.topic,x.attempt,x.correct]);
+ el("routineList").innerHTML=routine.map((r,i)=>`<div class="task"><input type="checkbox" data-r="${i}" ${d.routine.includes(i)?"checked":""}><span>${r}</span></div>`).join("");
+ el("hoursInput").value=d.hours||0;el("sleepInput").value=d.sleep??8;el("noReels").checked=!!d.noReels;el("boardDone").checked=!!d.board;
+ el("chapterTargets").innerHTML=chapters.map(([n,total])=>{let done=days.reduce((a,x)=>a+x.p.filter(z=>z.chapter===n).reduce((b,z)=>b+(+z.attempt||0),0),0);return `<tr><td>${n}</td><td>${total}</td><td>${done}</td><td>${Math.max(0,total-done)}</td></tr>`}).join("");
+}
+function tableRows(id,arr,cols){el(id).innerHTML=arr.map((x,i)=>`<tr>${cols(x).map(v=>`<td>${String(v).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}</td>`).join("")}<td><button data-del="${i}" data-table="${id}">×</button></td></tr>`).join("")||'<tr><td colspan="4" class="muted">No entries yet</td></tr>'}
+el("addPhysics").onclick=()=>{let a=+el("physicsAttempt").value,c=+el("physicsCorrect").value;if(a<1||c>a)return alert("Enter valid counts; correct cannot exceed attempted.");addRow(getDay(selected).p,{chapter:el("physicsChapter").value,attempt:a,correct:c});el("physicsAttempt").value=0;el("physicsCorrect").value=0};
+el("addChem").onclick=()=>{let a=+el("chemAttempt").value,c=+el("chemCorrect").value;if(a<1||c>a)return alert("Enter valid counts; correct cannot exceed attempted.");addRow(getDay(selected).c,{branch:el("chemBranch").value,topic:el("chemTopic").value||"Unspecified",attempt:a,correct:c});el("chemAttempt").value=0;el("chemCorrect").value=0};
+el("addMath").onclick=()=>{let a=+el("mathAttempt").value,c=+el("mathCorrect").value;if(a<1||c>a)return alert("Enter valid counts; correct cannot exceed attempted.");addRow(getDay(selected).m,{topic:el("mathTopic").value||"Unspecified",attempt:a,correct:c});el("mathAttempt").value=0;el("mathCorrect").value=0};
+document.addEventListener("click",e=>{if(e.target.dataset.del!==undefined){let d=getDay(selected),arr=e.target.dataset.table==="physicsRows"?d.p:e.target.dataset.table==="chemRows"?d.c:d.m;arr.splice(+e.target.dataset.del,1);save()}});
+el("saveDay").onclick=()=>{let d=getDay(selected);d.reflection=el("reflection").value;d.hours=+el("hoursInput").value;d.sleep=+el("sleepInput").value;d.noReels=el("noReels").checked;d.board=el("boardDone").checked;d.routine=[...document.querySelectorAll("[data-r]:checked")].map(x=>+x.dataset.r);save();alert("Day saved.")};
+el("exportBtn").onclick=()=>{let blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="risehold-21-day-backup.json";a.click();URL.revokeObjectURL(a.href)};
+el("importBtn").onclick=()=>el("importFile").click();el("importFile").onchange=async e=>{try{state=JSON.parse(await e.target.files[0].text());save();alert("Backup imported.")}catch{alert("That backup file could not be read.")}};
+render();
+</script>
+</body></html>
